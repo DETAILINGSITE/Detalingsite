@@ -2,10 +2,12 @@ import { CalendarCheck, FileText, MessageSquare, Phone } from "lucide-react";
 import Link from "next/link";
 import { business } from "@/config/business";
 import { PageTransition } from "@/components/motion/page-transition";
+import { AutoDial } from "@/components/site/auto-dial";
 import { pageMetadata } from "@/lib/seo/metadata";
 
 /**
- * Landing page for printed QR codes (cards, flyers, the van): one big Call button, then text / book / quote.
+ * Landing page for printed QR codes (cards, flyers, the van). On phones it opens the "Call …?" prompt
+ * straight away (AutoDial); behind it is one big Call button, then text / book / quote.
  * The QR points at /call rather than a tel: link, so a future number change only needs config/business.ts.
  */
 export const metadata = pageMetadata({
@@ -21,6 +23,7 @@ const secondary =
 export default function CallPage() {
   return (
     <PageTransition>
+      <AutoDial phone={business.contact.phone} />
       <section className="container-site flex flex-col items-center py-14 text-center md:py-24">
         <p className="eyebrow mx-auto">{business.name}</p>
         <h1 className="mt-6 text-[clamp(2.4rem,9vw,4.5rem)] leading-[0.95] font-extrabold tracking-[-0.04em]">

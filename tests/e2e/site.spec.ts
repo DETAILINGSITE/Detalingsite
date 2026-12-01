@@ -198,3 +198,18 @@ test("S-VT view transition fallback when the API is missing", async ({ browser }
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   await ctx.close();
 });
+
+test("S-CALL /call opens the dialler on phones only, once per visit", async ({ browser, page }) => {
+  // Desktop: no auto-dial (it would launch FaceTime/Skype).
+  await page.goto("/call", { waitUntil: "networkidle" });
+  expect(await page.evaluate(() => sessionStorage.getItem("auto-dialled"))).toBeNull();
+  await expect(page.getByRole("link", { name: /call now/i })).toHaveAttribute("href", /^tel:\+\d+$/);
+
+  // Phone: the tel: prompt is triggered on load and remembered for the visit.
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+  const phone = await ctx.newPage();
+  await phone.goto("/call", { waitUntil: "networkidle" });
+  await expect.poll(() => phone.evaluate(() => sessionStorage.getItem("auto-dialled"))).toBe("1");
+  await expect(phone.getByRole("heading", { level: 1 })).toBeVisible();
+  await ctx.close();
+});
