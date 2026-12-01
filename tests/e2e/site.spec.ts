@@ -2,7 +2,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { chromium, expect, test } from "@playwright/test";
 
-const PAGES = ["/", "/services", "/services/ceramic-coating", "/pricing", "/gallery", "/about", "/reviews", "/faq", "/contact", "/quote", "/book", "/privacy", "/terms", "/cancellation-policy", "/accessibility", "/areas/houston"];
+const PAGES = ["/", "/call", "/services", "/services/ceramic-coating", "/pricing", "/gallery", "/about", "/reviews", "/faq", "/contact", "/quote", "/book", "/privacy", "/terms", "/cancellation-policy", "/accessibility", "/areas/houston"];
 
 test("S-CRAWL every internal link resolves (no 404s)", async ({ page, request }) => {
   const sitemap = await (await request.get("/sitemap.xml")).text();
