@@ -20,7 +20,19 @@ export interface SequenceStep {
 
 const pad = (n: number) => String(n).padStart(3, "0");
 
-export function ScrollSequence({ seq, steps, eyebrow, title, accent }: { seq: FrameSequence; steps: SequenceStep[]; eyebrow: string; title: string; accent: string }) {
+export function ScrollSequence({
+  seq,
+  steps,
+  eyebrow,
+  title,
+  accent,
+}: {
+  seq: FrameSequence;
+  steps: SequenceStep[];
+  eyebrow: string;
+  title: string;
+  accent: string;
+}) {
   const outer = useRef<HTMLElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const stepEls = useRef<(HTMLDivElement | null)[]>([]);
@@ -46,10 +58,14 @@ export function ScrollSequence({ seq, steps, eyebrow, title, accent }: { seq: Fr
     let ro: ResizeObserver | null = null;
     const folder = innerWidth < 768 ? seq.mobile : seq.desktop;
     const frames: (ImageBitmap | HTMLImageElement | null)[] = Array(seq.count).fill(null);
+    const last = seq.count - 1;
     let disposed = false;
     let started = false;
     let visible = false;
     let raf = 0;
+    let lastTime = 0;
+    // `current` is a fractional frame position so we can cross-fade between the two nearest
+    // frames: 96 stills then read as one continuous clip instead of 96 discrete steps.
     let current = 0;
     let lastDrawn = -1;
 
@@ -104,34 +120,62 @@ export function ScrollSequence({ seq, steps, eyebrow, title, accent }: { seq: Fr
       lastDrawn = -1;
     };
 
-    const draw = (i: number) => {
-      const img = nearest(i);
-      if (!img || !ctx) return;
-      // object-fit: cover
-      const cw = cv.width, ch = cv.height;
-      const iw = img.width, ih = img.height;
-      const s = Math.max(cw / iw, ch / ih);
-      const w = iw * s, h = ih * s;
-      ctx.drawImage(img, (cw - w) / 2, (ch - h) / 2, w, h);
+    // Draw one frame with object-fit: cover, at a gentle scroll-coupled push-in for depth.
+    const paint = (img: ImageBitmap | HTMLImageElement, zoom: number, alpha: number) => {
+      const cw = cv.width,
+        ch = cv.height;
+      const iw = img.width,
+        ih = img.height;
+      const s = Math.max(cw / iw, ch / ih) * zoom;
+      const w = iw * s,
+        h = ih * s;
+      ctx!.globalAlpha = alpha;
+      ctx!.drawImage(img, (cw - w) / 2, (ch - h) / 2, w, h);
+    };
+
+    // Render the fractional frame `f`: the floor frame at full, the next cross-faded over it by
+    // the fraction, so playback glides continuously instead of snapping between stills.
+    const draw = (f: number) => {
+      if (!ctx) return;
+      const i0 = Math.floor(f);
+      const frac = f - i0;
+      const a = nearest(i0);
+      if (!a) return;
+      // Slow 3.5% push toward the finished car — just enough to feel like a camera move, not a zoom.
+      const zoom = 1 + 0.035 * (f / Math.max(1, last));
+      paint(a, zoom, 1);
+      if (frac > 0.001 && i0 < last) {
+        const b = nearest(i0 + 1);
+        if (b && b !== a) paint(b, zoom, frac);
+      }
+      ctx.globalAlpha = 1;
       if (poster.current && !poster.current.dataset.hidden) poster.current.dataset.hidden = "";
     };
 
-    const tick = () => {
+    /** Frame-rate-independent easing: fraction of the gap to close this frame for rate λ. */
+    const damp = (from: number, to: number, lambda: number, dt: number) =>
+      from + (to - from) * (1 - Math.exp(-lambda * dt));
+
+    const tick = (now: number) => {
       raf = 0;
       if (disposed) return;
+      // Real elapsed seconds, clamped so a tab that was backgrounded doesn't lurch on return.
+      const dt = lastTime ? Math.min(0.05, (now - lastTime) / 1000) : 0.016;
+      lastTime = now;
       const r = el.getBoundingClientRect();
       const travel = Math.max(1, r.height - innerHeight);
       const p = Math.min(1, Math.max(0, -r.top / travel));
-      const target = p * (seq.count - 1);
-      // Ease toward the scroll position so the playback glides instead of stepping.
-      current = reduced ? target : current + (target - current) * 0.2;
-      if (Math.abs(target - current) < 0.05) current = target;
-      const frame = Math.round(current);
-      if (frame !== lastDrawn) {
-        draw(frame);
-        lastDrawn = frame;
+      const target = p * last;
+      // Ease toward the scroll position so playback glides instead of stepping. Time-based, so it
+      // feels identical on 60Hz and 120Hz displays.
+      current = reduced ? target : damp(current, target, 11, dt);
+      if (Math.abs(target - current) < 0.01) current = target;
+      // Redraw on any meaningful fractional move so the cross-fade stays continuous.
+      if (Math.abs(current - lastDrawn) > 0.004 || lastDrawn < 0) {
+        draw(current);
+        lastDrawn = current;
       }
-      const cp = current / Math.max(1, seq.count - 1);
+      const cp = current / Math.max(1, last);
       if (bar.current) bar.current.style.transform = `scaleX(${cp.toFixed(4)})`;
       // Each step owns an equal slice of the scroll; it fades/slides in and out around its centre.
       const n = steps.length;
@@ -139,8 +183,9 @@ export function ScrollSequence({ seq, steps, eyebrow, title, accent }: { seq: Fr
         if (!s) return;
         const centre = (i + 0.5) / n;
         const dist = Math.abs(cp - centre) * n; // 0 at centre, 0.5 at slice edge
-        // Full until near the slice edge, then a crossfade that overlaps the next step.
-        const o = dist < 0.36 ? 1 : dist > 0.64 ? 0 : 1 - (dist - 0.36) / 0.28;
+        // Full until near the slice edge, then a smootherstep crossfade that overlaps the next step.
+        const k = dist < 0.36 ? 0 : dist > 0.64 ? 1 : (dist - 0.36) / 0.28;
+        const o = 1 - k * k * k * (k * (k * 6 - 15) + 10);
         // Outgoing step slides up while the next rises in, so a crossfade never stacks text.
         const y = reduced ? 0 : (cp - centre) * n * -80;
         s.style.opacity = o.toFixed(3);
@@ -151,7 +196,10 @@ export function ScrollSequence({ seq, steps, eyebrow, title, accent }: { seq: Fr
     };
 
     const kick = () => {
-      if (!raf && visible && ctx) raf = requestAnimationFrame(tick);
+      if (!raf && visible && ctx) {
+        lastTime = 0; // first frame after a pause uses the default dt, not a stale gap
+        raf = requestAnimationFrame(tick);
+      }
     };
 
     function setup() {
@@ -191,6 +239,7 @@ export function ScrollSequence({ seq, steps, eyebrow, title, accent }: { seq: Fr
       } else if (raf) {
         cancelAnimationFrame(raf);
         raf = 0;
+        lastTime = 0;
       }
     });
     io.observe(el);
@@ -207,11 +256,7 @@ export function ScrollSequence({ seq, steps, eyebrow, title, accent }: { seq: Fr
   }, [seq]);
 
   return (
-    <section
-      ref={outer}
-      aria-labelledby="transform-title"
-      className="scroll-seq relative"
-    >
+    <section ref={outer} aria-labelledby="transform-title" className="scroll-seq relative">
       <div className="seq-stage relative overflow-hidden bg-[#07080a]">
         {/* Shown until the first frame is on the canvas; the finished car when static. */}
         {/* eslint-disable-next-line @next/next/no-img-element -- plain lazy still; next/image would add a resize hop */}
@@ -224,15 +269,33 @@ export function ScrollSequence({ seq, steps, eyebrow, title, accent }: { seq: Fr
           className="seq-poster absolute inset-0 size-full object-cover transition-opacity duration-700 data-hidden:opacity-0"
         />
         <canvas ref={canvas} aria-hidden="true" className="seq-canvas absolute inset-0 size-full" />
-        <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[radial-gradient(120%_80%_at_50%_100%,transparent_40%,rgb(7_8_10/0.85))]" />
-        <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-40 bg-gradient-to-b from-[#07080a] to-transparent" />
-        <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-56 bg-gradient-to-t from-[#07080a] to-transparent" />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 bg-[radial-gradient(120%_80%_at_50%_100%,transparent_40%,rgb(7_8_10/0.85))]"
+        />
+        {/* Desktop left scrim: keeps the heading and steps legible over the bright finished car. */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 hidden bg-[linear-gradient(105deg,rgb(7_8_10/0.78)_0%,rgb(7_8_10/0.32)_40%,transparent_68%)] md:block"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 top-0 h-40 bg-gradient-to-b from-[#07080a] to-transparent"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 bottom-0 h-56 bg-gradient-to-t from-[#07080a] to-transparent"
+        />
 
         <div className="seq-copy container-site relative flex h-full flex-col justify-between pt-28 pb-[calc(var(--mobile-bar-h)+1.5rem)] md:pt-32 md:pb-16">
           <div className="max-w-2xl">
             <p className="eyebrow">{eyebrow}</p>
-            <h2 id="transform-title" className="mt-6 text-[clamp(2.3rem,5.4vw,4.6rem)] leading-[0.96] font-bold tracking-[-0.035em] text-fg">
-              {title} <span className="serif electric font-normal tracking-[-0.02em]">{accent}</span>
+            <h2
+              id="transform-title"
+              className="mt-6 text-[clamp(2.3rem,5.4vw,4.6rem)] leading-[0.96] font-bold tracking-[-0.035em] text-fg"
+            >
+              {title}{" "}
+              <span className="serif electric font-normal tracking-[-0.02em]">{accent}</span>
             </h2>
           </div>
 
@@ -248,7 +311,9 @@ export function ScrollSequence({ seq, steps, eyebrow, title, accent }: { seq: Fr
                 <p className="tabular text-xs font-semibold tracking-[0.3em] text-gold-300 uppercase">
                   {String(i + 1).padStart(2, "0")} / {String(steps.length).padStart(2, "0")}
                 </p>
-                <h3 className="mt-3 text-[clamp(1.6rem,3vw,2.4rem)] leading-[1.05] font-bold tracking-[-0.03em] text-fg">{s.title}</h3>
+                <h3 className="mt-3 text-[clamp(1.6rem,3vw,2.4rem)] leading-[1.05] font-bold tracking-[-0.03em] text-fg">
+                  {s.title}
+                </h3>
                 <p className="mt-2 text-base leading-relaxed text-fg-muted md:text-lg">{s.body}</p>
               </div>
             ))}
