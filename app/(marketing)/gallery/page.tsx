@@ -1,15 +1,15 @@
-import Link from "next/link";
 import { FinalCta } from "@/components/marketing/final-cta";
 import { GalleryGrid } from "@/components/marketing/gallery-grid";
+import { RecentWork } from "@/components/marketing/recent-work";
 import { SectionHeading } from "@/components/marketing/section-heading";
 import { PageTransition } from "@/components/motion/page-transition";
-import { buttonVariants } from "@/components/ui/button";
+import { workPhotos } from "@/lib/media/work";
 import { getPublicCatalog, getPublicContent } from "@/lib/server/data/public";
 import { pageMetadata } from "@/lib/seo/metadata";
 
 export const metadata = pageMetadata({
   title: "Gallery",
-  description: "Before-and-after photos of our mobile detailing work.",
+  description: "Photos of our mobile detailing work around Houston — real cars, real finish.",
   path: "/gallery",
 });
 
@@ -38,22 +38,22 @@ export default async function GalleryPage() {
         <SectionHeading
           as="h1"
           eyebrow="Gallery"
-          title="The proof is" accent="in the paint."
-          intro={items.length > 0 ? "Tap any project to compare before and after." : "Photos of our recent work are coming soon."}
+          title="The proof is"
+          accent="in the paint."
+          intro="Real photos from recent jobs around Houston. Tap any photo to take a closer look."
         />
         <div className="mt-12">
-          {items.length > 0 ? (
-            <GalleryGrid items={items} />
-          ) : (
-            <div className="card flex flex-col items-start gap-4 p-8" data-reveal>
-              <p className="text-lg font-semibold">Before-and-after photos are on the way.</p>
-              <p className="max-w-xl text-fg-muted">We&apos;re adding photos from recent jobs. In the meantime, see what&apos;s included in each package.</p>
-              <Link href="/pricing" className={buttonVariants({ variant: "secondary" })}>
-                See packages and prices
-              </Link>
-            </div>
-          )}
+          <RecentWork items={workPhotos} />
         </div>
+
+        {items.length > 0 && (
+          <div className="mt-20 md:mt-28">
+            <SectionHeading eyebrow="Before & after" title="Drag to see" accent="the difference." />
+            <div className="mt-12">
+              <GalleryGrid items={items} />
+            </div>
+          </div>
+        )}
       </div>
       <FinalCta />
     </PageTransition>
