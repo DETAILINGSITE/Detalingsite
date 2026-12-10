@@ -11,7 +11,7 @@ import { ScrollSequence } from "@/components/marketing/home/scroll-sequence";
 import { TrustBar } from "@/components/marketing/home/trust-bar";
 import { WhyUs } from "@/components/marketing/home/why-us";
 import { MembershipCard } from "@/components/marketing/membership-card";
-import { RecentWork } from "@/components/marketing/recent-work";
+import { RecentWorkStrip } from "@/components/marketing/recent-work-strip";
 import { ReviewsCarousel } from "@/components/marketing/reviews-carousel";
 import { SectionHeading } from "@/components/marketing/section-heading";
 import { ZipChecker } from "@/components/marketing/zip-checker";
@@ -94,7 +94,7 @@ export default async function HomePage() {
       {workPhotos.length > 0 && (
         <section aria-labelledby="work-title" className="container-site section-pad" data-recede>
           <SectionHeading id="work-title" eyebrow="Recent work" title="Real cars." accent="Real finish." intro="A few from recent driveways around Houston. Tap any photo to take a closer look." />
-          <div className="mt-14"><RecentWork items={workPhotos} /></div>
+          <div className="mt-14"><RecentWorkStrip items={workPhotos} /></div>
           <p className="mt-12">
             <CtaLink href="/gallery" variant="glass" size="md">
               See more of our work
