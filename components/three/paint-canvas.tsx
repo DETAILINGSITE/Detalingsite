@@ -4,7 +4,8 @@
  * coat, lit by studio light strips — the reflections you see on a freshly detailed panel. Scroll
  * drives a detail: the form starts dull, hazed and swirl-marked, and a band of light wipes across
  * it leaving sealed gloss behind while the surface settles (uPolish 0 → 1). No model or licence
- * needed. Loaded lazily (ssr: false) by HeroStage when no car.glb is present.
+ * needed. Finished paint carries metallic flake and a soft blue halo that blooms with the polish.
+ * Loaded lazily (ssr: false) by HeroStage when no car.glb is present.
  *
  * Same guard rails as the model hero: DPR clamp, renders only while on screen, FPS guard,
  * error boundary, context-loss fallback, shaders compiled async before the cross-fade.
@@ -27,6 +28,9 @@ class CanvasBoundary extends Component<{ children: ReactNode; onError: () => voi
     return this.state.failed ? null : this.props.children;
   }
 }
+
+/** Desktop x of the form: right of the headline, clear of the viewport edge. */
+const HERO_X = 1.8;
 
 /** Direction the polish front travels across the form (object space). */
 const POLISH_DIR = new THREE.Vector3(0.8, 0.45, 0).normalize();
@@ -59,7 +63,7 @@ float snoise(vec3 v){
 }
 float flow(vec3 p){
   // The surface settles as it is polished: rough and restless → sleek.
-  return (snoise(p*0.62+vec3(uTime*0.16,0.0,uTime*0.1))*0.2+snoise(p*1.3-vec3(0.0,uTime*0.14,0.0))*0.035)*(1.0-0.45*uPolish);
+  return (snoise(p*0.62+vec3(uTime*0.16,0.0,uTime*0.1))*0.15+snoise(p*1.3-vec3(0.0,uTime*0.14,0.0))*0.035)*(1.0-0.45*uPolish);
 }
 vec3 displaced(vec3 p,vec3 n){return p+n*flow(p);}
 `;
@@ -68,14 +72,17 @@ function usePaintMaterial() {
   const uniforms = useMemo(() => ({ uTime: { value: 0 }, uPolish: { value: 0 } }), []);
   const material = useMemo(() => {
     const m = new THREE.MeshPhysicalMaterial({
-      color: new THREE.Color("#163a78"),
-      metalness: 0.7,
-      roughness: 0.16,
+      color: new THREE.Color("#2158e0"),
+      metalness: 0.78,
+      roughness: 0.2,
       clearcoat: 1,
-      clearcoatRoughness: 0.04,
-      iridescence: 0.25,
-      iridescenceIOR: 1.4,
-      envMapIntensity: 2.2,
+      clearcoatRoughness: 0.03,
+      iridescence: 0.3,
+      iridescenceIOR: 1.45,
+      sheen: 0.6,
+      sheenRoughness: 0.35,
+      sheenColor: new THREE.Color("#5fa2ff"),
+      envMapIntensity: 2.4,
     });
     m.onBeforeCompile = (shader) => {
       shader.uniforms.uTime = uniforms.uTime;
@@ -109,12 +116,21 @@ function usePaintMaterial() {
           float pEdge = exp(-pow((pCoord - pFront) / 0.075, 2.0)) * smoothstep(0.0, 0.04, uPolish) * (1.0 - smoothstep(0.96, 1.0, uPolish));
           float pGrime = 0.5 + 0.5 * snoise(vPos * 3.2);
           float pSwirl = 0.5 + 0.5 * sin(length(vPos.xy * vec2(1.0, 1.4)) * 38.0 + snoise(vPos * 2.0) * 6.0);
-          vec3 pDull = mix(diffuseColor.rgb * 0.5 + vec3(0.085, 0.08, 0.075), vec3(0.2, 0.185, 0.17), pGrime * 0.45);
+          vec3 pDull = mix(diffuseColor.rgb * 0.22 + vec3(0.1, 0.105, 0.12), vec3(0.3, 0.29, 0.28), pGrime * 0.55);
           diffuseColor.rgb = mix(pDull, diffuseColor.rgb, pMask);`,
         )
         .replace("#include <roughnessmap_fragment>", "#include <roughnessmap_fragment>\nroughnessFactor = mix(0.5 + 0.22 * pSwirl, roughnessFactor, pMask);")
         .replace("#include <metalnessmap_fragment>", "#include <metalnessmap_fragment>\nmetalnessFactor = mix(0.3, metalnessFactor, pMask);")
-        .replace("#include <emissivemap_fragment>", "#include <emissivemap_fragment>\ntotalEmissiveRadiance += vec3(0.35, 0.65, 1.0) * pEdge * 1.5;")
+        .replace(
+          "#include <emissivemap_fragment>",
+          `#include <emissivemap_fragment>
+          totalEmissiveRadiance += vec3(0.35, 0.65, 1.0) * pEdge * 1.5;
+          // Metallic flake: tiny facets that catch the light at different angles, only on finished paint.
+          float fSeed = snoise(vPos * 34.0);
+          float fAngle = abs(dot(normalize(vViewPosition), normal));
+          float flake = smoothstep(0.62, 0.98, fSeed) * (0.35 + 0.65 * smoothstep(0.55, 1.0, sin(fSeed * 9.0 + fAngle * 11.0 + uTime * 0.35) * 0.5 + 0.5));
+          totalEmissiveRadiance += vec3(0.3, 0.55, 1.0) * flake * pMask * 0.5;`,
+        )
         .replace("#include <lights_physical_fragment>", "#include <lights_physical_fragment>\nmaterial.clearcoat *= pMask;");
     };
     return m;
@@ -135,9 +151,49 @@ function usePaintMaterial() {
   return { material, advance };
 }
 
+/** Soft blue halo behind the form: faint on dull paint, blooming as the finish comes up. */
+function useGlow() {
+  const uniforms = useMemo(() => ({ uAmount: { value: 0 } }), []);
+  const geometry = useMemo(() => new THREE.PlaneGeometry(1, 1), []);
+  const material = useMemo(
+    () =>
+      new THREE.ShaderMaterial({
+        transparent: true,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending,
+        toneMapped: false,
+        uniforms,
+        vertexShader:
+          "varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}",
+        fragmentShader:
+          "varying vec2 vUv;uniform float uAmount;void main(){float d=length(vUv-0.5)*2.0;float g=pow(max(0.0,1.0-d),2.4);gl_FragColor=vec4(vec3(0.08,0.3,1.0)*g*uAmount,1.0);}",
+      }),
+    [uniforms],
+  );
+  useEffect(
+    () => () => {
+      geometry.dispose();
+      material.dispose();
+    },
+    [geometry, material],
+  );
+  const setAmount = useCallback(
+    (amount: number) => {
+      // three.js uniforms are mutable by design: the shader reads them every frame.
+      /* eslint-disable react-hooks/immutability */
+      uniforms.uAmount.value = amount;
+      /* eslint-enable react-hooks/immutability */
+    },
+    [uniforms],
+  );
+  return { geometry, material, setAmount };
+}
+
 function PaintForm({ mobile }: { mobile: boolean }) {
   const group = useRef<THREE.Group>(null);
   const { material, advance } = usePaintMaterial();
+  const glowFx = useGlow();
+  const glow = useRef<THREE.Mesh>(null);
   const geometry = useMemo(() => new THREE.IcosahedronGeometry(1.35, mobile ? 40 : 64), [mobile]);
   useEffect(() => () => geometry.dispose(), [geometry]);
   const pointer = useRef({ x: 0, y: 0 });
@@ -211,6 +267,8 @@ function PaintForm({ mobile }: { mobile: boolean }) {
     }
     const g = group.current;
     if (!g) return;
+    glowFx.setAmount(0.14 + polish * 0.5);
+    if (glow.current) glow.current.position.set(g.position.x, g.position.y, -2.4 + g.position.z * 0.6);
     g.rotation.y = THREE.MathUtils.damp(g.rotation.y, t * 0.12 + pointer.current.x * 0.35 + s * 1.6, 4, delta);
     g.rotation.x = THREE.MathUtils.damp(g.rotation.x, pointer.current.y * 0.2 + s * 0.5, 4, delta);
     g.position.y = (mobile ? -0.2 : 0) - s * 0.6;
@@ -220,10 +278,19 @@ function PaintForm({ mobile }: { mobile: boolean }) {
   });
 
   return (
-    <group ref={group} position={mobile ? [0, -0.2, 0] : [2.05, 0.05, 0]} scale={mobile ? 0.86 : 0.8}>
-      <mesh geometry={geometry} material={material} />
-      <mesh ref={ring} geometry={ringGeometry} material={ringMaterial} quaternion={ringQuat} />
-    </group>
+    <>
+      <mesh
+        ref={glow}
+        geometry={glowFx.geometry}
+        material={glowFx.material}
+        scale={mobile ? 7 : 9.5}
+        position={[mobile ? 0 : HERO_X, 0, -2.4]}
+      />
+      <group ref={group} position={mobile ? [0, -0.2, 0] : [HERO_X, 0.05, 0]} scale={mobile ? 0.86 : 0.72}>
+        <mesh geometry={geometry} material={material} />
+        <mesh ref={ring} geometry={ringGeometry} material={ringMaterial} quaternion={ringQuat} />
+      </group>
+    </>
   );
 }
 
@@ -306,7 +373,13 @@ export default function PaintCanvas() {
               <Lightformer form="rect" intensity={2.4} position={[5, -0.5, 0]} rotation-y={-Math.PI / 2} scale={[10, 0.35, 1]} color="#8cc4ff" />
               <Lightformer form="ring" intensity={1.6} position={[2, 3, 5]} scale={2.4} color="#4da3ff" />
               <Lightformer form="rect" intensity={1.2} position={[0, -4, 1]} rotation-x={-Math.PI / 2} scale={[8, 3, 1]} color="#2b8cff" />
+              {/* Broad soft fill in front so the paint has a gradient instead of reflecting black. */}
+              <Lightformer form="rect" intensity={0.9} position={[0, 1, 6]} scale={[14, 8, 1]} color="#6f95ff" />
             </Environment>
+            {/* Punctual lights give the dull paint shape and the clear coat crisp glints. */}
+            <hemisphereLight args={["#9db8ff", "#07080a", 0.55]} />
+            <directionalLight position={[-3, 3, 4]} intensity={1.1} color="#cfe0ff" />
+            <directionalLight position={[4, 1, -3]} intensity={2.2} color="#4da3ff" />
             <PaintForm mobile={mobile} />
             <Ready onReady={() => setReady(true)} />
             <FpsGuard onSlow={() => setDisabled(true)} />
