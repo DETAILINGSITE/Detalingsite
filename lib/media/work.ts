@@ -20,6 +20,14 @@ export interface WorkPhoto {
 
 export const workPhotos: WorkPhoto[] = [
   {
+    src: "/media/work/bmw-x3m-black.webp",
+    alt: "Freshly detailed black BMW X3 M with a deep, mirror-like gloss, parked on a Houston driveway after a mobile wash.",
+    label: "Mirror-black gloss",
+    vehicle: "BMW X3 M Competition",
+    width: 960,
+    height: 1280,
+  },
+  {
     src: "/media/work/bmw-3-series-black.webp",
     alt: "Freshly detailed black BMW 3 Series with a deep, mirror-like gloss, parked in a Houston driveway.",
     label: "Deep-gloss finish",
