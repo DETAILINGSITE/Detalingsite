@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { MotionRoot } from "@/components/motion/motion-root";
+import { AnnouncementBar } from "@/components/site/announcement-bar";
 import { Footer } from "@/components/site/footer";
 import { Header } from "@/components/site/header";
 import { MobileBar } from "@/components/site/mobile-bar";
@@ -12,6 +13,7 @@ export const ensureStatic = "navigation";
 export default function MarketingLayout({ children }: { children: ReactNode }) {
   return (
     <>
+      <AnnouncementBar />
       <Header />
       <MotionRoot>
         <main id="main" tabIndex={-1} className="outline-none">

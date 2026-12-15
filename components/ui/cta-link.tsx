@@ -25,12 +25,12 @@ export function CtaLink({
   external?: boolean;
 }) {
   const cls = clsx(
-    "group inline-flex items-center justify-center gap-3 rounded-full font-semibold whitespace-nowrap select-none",
+    "group inline-flex items-center justify-center gap-3 font-bold tracking-[0.12em] uppercase whitespace-nowrap select-none",
     "transition-[background-color,box-shadow,color] duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] active:scale-[0.98]",
-    size === "lg" ? "min-h-14 pl-7 pr-[1.1rem] text-base" : "min-h-12 pl-6 pr-3.5 text-[0.95rem]",
+    size === "lg" ? "min-h-14 pl-7 pr-[1.1rem] text-sm" : "min-h-12 pl-6 pr-3.5 text-[0.8rem]",
     variant === "primary"
-      ? "bg-[var(--brand)] text-ink-950 shadow-[0_18px_50px_-18px_var(--brand),inset_0_1px_0_rgb(255_255_255/0.35)] hover:bg-gold-300"
-      : "border border-white/12 bg-white/[0.04] text-fg shadow-[inset_0_1px_0_rgb(255_255_255/0.08)] hover:bg-white/[0.08]",
+      ? "bg-[var(--brand)] text-white shadow-[0_18px_50px_-18px_var(--brand)] hover:bg-gold-600"
+      : "border border-white/20 bg-white/[0.04] text-fg hover:border-white/40 hover:bg-white/[0.08]",
     className,
   );
   const inner = (

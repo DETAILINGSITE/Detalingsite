@@ -105,7 +105,7 @@ export async function Footer({ cta = true }: { cta?: boolean }) {
       {/* Oversized outline wordmark spanning the width (Archivo "MJ ELITE" is ~5.5em wide → 16.5vw ≈ 91vw). */}
       <p
         aria-hidden="true"
-        className="pointer-events-none mt-10 text-center font-display text-[min(16.5vw,21rem)] leading-[0.75] font-extrabold tracking-[-0.05em] whitespace-nowrap text-transparent select-none [-webkit-text-stroke:1px_rgb(140_196_255/0.18)] md:-mb-[0.12em]"
+        className="pointer-events-none mt-10 text-center font-display text-[min(16.5vw,21rem)] leading-[0.75] font-extrabold tracking-[0.01em] whitespace-nowrap text-transparent select-none [-webkit-text-stroke:1px_rgb(224_6_6/0.3)] md:-mb-[0.12em]"
       >
         MJ ELITE
       </p>

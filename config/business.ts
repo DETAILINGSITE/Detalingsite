@@ -31,8 +31,8 @@ export const business = {
   },
   /** Brand colours become CSS variables (--brand, --brand-contrast). Must keep 4.5:1 on text. */
   colors: {
-    brand: ph("#2b8cff", "brand.colors.brand", "Primary accent colour (hex)"),
-    brandContrast: "#0b0c0e",
+    brand: ph("#E00606", "brand.colors.brand", "Primary accent colour (hex)"),
+    brandContrast: "#f3f3f3",
   },
 
   locale: "en-US",
