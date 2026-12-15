@@ -8,10 +8,10 @@ import { clsx as cn } from "clsx";
 
 /** Each tier has its own accent, matching the price flyer. Unknown packages fall back to the brand colour. */
 const TIER_COLOR: Record<string, string> = {
-  bronze: "#e0a060",
-  silver: "#d5dae2",
-  gold: "#e6c056",
-  vip: "#b58cff",
+  bronze: "#ff8a8a",
+  silver: "#ff5a5a",
+  gold: "#e00606",
+  vip: "#ac0909",
 };
 const tierColor = (slug: string) => TIER_COLOR[slug] ?? "var(--brand)";
 

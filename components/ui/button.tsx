@@ -5,15 +5,15 @@ import type { ComponentProps } from "react";
 import { clsx } from "clsx";
 
 export const buttonVariants = cva(
-  "inline-flex min-h-11 items-center justify-center gap-2 whitespace-nowrap rounded-full px-5 text-[0.95rem] font-semibold transition-[transform,opacity,background-color,color,box-shadow] duration-200 select-none active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50 [&_svg]:size-[1.1em] [&_svg]:shrink-0",
+  "inline-flex min-h-11 items-center justify-center gap-2 whitespace-nowrap px-5 text-[0.8rem] font-bold tracking-[0.12em] uppercase transition-[transform,opacity,background-color,color,box-shadow] duration-200 select-none active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50 [&_svg]:size-[1.1em] [&_svg]:shrink-0",
   {
     variants: {
       variant: {
         primary:
-          "bg-[var(--brand)] text-ink-950 shadow-[0_8px_30px_-10px_var(--brand)] hover:bg-gold-300",
-        secondary: "border border-white/15 bg-white/[0.04] text-fg hover:bg-white/[0.09]",
+          "bg-[var(--brand)] text-white shadow-[0_10px_30px_-12px_var(--brand)] hover:bg-gold-600",
+        secondary: "border border-white/20 bg-white/[0.04] text-fg hover:border-white/40 hover:bg-white/[0.09]",
         ghost: "text-fg hover:bg-white/[0.06]",
-        link: "min-h-0 px-0 text-gold-300 underline-offset-4 hover:underline",
+        link: "min-h-0 px-0 tracking-normal normal-case text-gold-300 underline-offset-4 hover:underline",
         danger: "border border-danger/40 bg-danger/10 text-danger hover:bg-danger/20",
       },
       size: {
