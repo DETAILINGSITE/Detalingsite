@@ -42,25 +42,25 @@ Every variable is listed with comments in [`.env.example`](.env.example). What h
 
 ## Database
 
-| Command | What it does |
-|---|---|
+| Command           | What it does                                                                         |
+| ----------------- | ------------------------------------------------------------------------------------ |
 | `pnpm db:migrate` | Applies `db/migrations/*.sql` in order (advisory-locked; safe on concurrent deploys) |
-| `pnpm db:seed` | Inserts anything missing; never overwrites admin edits |
-| `pnpm db:reset` | **Dev only.** Wipes catalog, content and schedule tables, then re-seeds |
+| `pnpm db:seed`    | Inserts anything missing; never overwrites admin edits                               |
+| `pnpm db:reset`   | **Dev only.** Wipes catalog, content and schedule tables, then re-seeds              |
 
 The schema lives in SQL (`db/migrations/0001_init.sql`) because the double-booking guarantee is a Postgres `EXCLUDE USING gist` constraint. `db/schema.ts` is the Drizzle mapping.
 
 ## Tests
 
-| Command | Covers |
-|---|---|
-| `pnpm test` | Vitest unit + integration tests. Starts its own throwaway Postgres; includes real concurrent-booking tests |
-| `pnpm e2e` | Playwright: builds, starts an isolated server (own DB, fake payments, captured messages, test clock) and runs booking scenarios 1–17 on desktop Chrome, mobile Safari (WebKit) and mobile Chrome, plus admin and smoke tests on Firefox, WebKit and Edge (Edge only where it's installed) |
-| `pnpm site-checks` | Crawl for broken links, axe accessibility on every page, SEO, security headers, reduced motion, WebGL-off fallback, tap targets, fonts |
-| `pnpm check:bundle` | Initial-JS budget (≤ 170 KB gzip) for the mobile home page, against a running server |
-| `pnpm lhci` | Lighthouse CI budgets against a running server (mobile with real throttling; `LIGHTHOUSE_DESKTOP=1` for desktop). On Windows without Chrome on the PATH, set `CHROME_PATH` |
-| `pnpm e2e:stripe` | Optional: real Stripe test-mode payments. Needs test keys and `stripe listen --forward-to localhost:3100/api/stripe/webhook` |
-| `pnpm verify:report` | Writes `docs/VERIFICATION.md` from the latest results |
+| Command              | Covers                                                                                                                                                                                                                                                                                    |
+| -------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `pnpm test`          | Vitest unit + integration tests. Starts its own throwaway Postgres; includes real concurrent-booking tests                                                                                                                                                                                |
+| `pnpm e2e`           | Playwright: builds, starts an isolated server (own DB, fake payments, captured messages, test clock) and runs booking scenarios 1–17 on desktop Chrome, mobile Safari (WebKit) and mobile Chrome, plus admin and smoke tests on Firefox, WebKit and Edge (Edge only where it's installed) |
+| `pnpm site-checks`   | Crawl for broken links, axe accessibility on every page, SEO, security headers, reduced motion, WebGL-off fallback, tap targets, fonts                                                                                                                                                    |
+| `pnpm check:bundle`  | Initial-JS budget (≤ 170 KB gzip) for the mobile home page, against a running server                                                                                                                                                                                                      |
+| `pnpm lhci`          | Lighthouse CI budgets against a running server (mobile with real throttling; `LIGHTHOUSE_DESKTOP=1` for desktop). On Windows without Chrome on the PATH, set `CHROME_PATH`                                                                                                                |
+| `pnpm e2e:stripe`    | Optional: real Stripe test-mode payments. Needs test keys and `stripe listen --forward-to localhost:3100/api/stripe/webhook`                                                                                                                                                              |
+| `pnpm verify:report` | Writes `docs/VERIFICATION.md` from the latest results                                                                                                                                                                                                                                     |
 
 First run: `pnpm exec playwright install chromium webkit firefox`.
 
@@ -102,24 +102,15 @@ docker compose up -d app scheduler
 
 `pnpm launch-check` fails until every item below is done. Placeholders live in [`config/business.ts`](config/business.ts) as `ph(value, "key", "hint")`. Replace each call with the real value.
 
-| Key | What to provide |
-|---|---|
-| `brand.legalName` | Legal entity name |
-| `brand.description` | Default meta description (~155 characters) |
-| `brand.logo` | SVG logo in `/public/brand` (the header currently shows a stand-in mark and text wordmark) |
-| `brand.colors.brand` | Accent colour (keep 4.5:1 contrast on dark text) |
-| `contact.timezone` | IANA time zone, e.g. `America/Chicago` |
-| `shop.address` / `shop.geo` / `shop.mapsUrl` | Shop address, coordinates and Maps link, or set `shop.enabled = false` |
-| `links.gbp` / `links.reviews` | Google Business Profile URL and direct review link |
-| `links.instagram` / `links.facebook` | Social URLs (or `null`) |
-| `proof.rating` | Real Google rating and count; set `isReal: true` to emit review JSON-LD |
-| `proof.carsDetailed` / `proof.years` | Real figures |
-| `proof.insured` / `proof.certifications` | Only what you can prove |
-| `proof.products` | Products and brands you actually use |
-| `proof.guarantee` | Your satisfaction guarantee wording |
-| `legal.smsConsent` | SMS consent text, reviewed for TCPA |
-| `legal.reviewed` | Privacy, terms and cancellation pages reviewed by a lawyer |
-| `ops.hours`, `ops.blackouts`, `ops.resources`, `ops.zones`, `ops.settings` | Seed defaults for hours, holidays, crews/bays, service zones (ZIPs, radius, travel fee and minutes) and deposit/policy/lead time/tax. After seeding, edit these in the admin dashboard |
+Most values were filled in from MJ Elite Detailing's details (brand, timezone, contact, mobile-only service, hours, zones, pricing/deposit, products and proof figures). The items still outstanding:
+
+| Key                           | What to provide                                                                                                                                                        |
+| ----------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `brand.logo`                  | SVG logo in `/public/brand` (the header currently shows a stand-in mark and text wordmark)                                                                             |
+| `links.gbp` / `links.reviews` | Google Business Profile URL and direct review link. Recommended for a local mobile detailer — the review CTAs and review-request links stay hidden until these are set |
+| `proof.rating`                | Real Google rating and count; set `isReal: true` to emit review JSON-LD (currently shown with a "Sample" tag and excluded from JSON-LD)                                |
+| `legal.smsConsent`            | SMS consent text, reviewed for TCPA                                                                                                                                    |
+| `legal.reviewed`              | Privacy, terms and cancellation pages reviewed by a lawyer                                                                                                             |
 
 Outside the config file:
 
