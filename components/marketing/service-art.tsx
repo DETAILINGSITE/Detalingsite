@@ -5,18 +5,18 @@ import { cn } from "@/lib/utils";
  * are added in Admin → Content. Deterministic per slug so it's stable across renders.
  */
 const PALETTES: Record<string, [string, string, string]> = {
-  exterior: ["#160f0f", "#5a1414", "#ff6b6b"],
-  interior: ["#140f0f", "#4a1212", "#ff7a7a"],
-  "paint-protection": ["#190c0c", "#6b1414", "#ff5a5a"],
-  specialty: ["#130f0f", "#7a2020", "#ff8a8a"],
+  exterior: ["#1d2a36", "#3b6b8f", "#9fd0ff"],
+  interior: ["#1b2430", "#3d5f8a", "#cfe6ff"],
+  "paint-protection": ["#1c1a24", "#6b4fa3", "#8cc4ff"],
+  specialty: ["#16201c", "#2f7a5c", "#9ff0c9"],
 };
 
-/** The four detail packages use the same red tier ramp as the price cards. */
+/** The four detail packages use the same tier colours as the price cards. */
 const SLUG_PALETTES: Record<string, [string, string, string]> = {
-  "bronze-maintenance-wash": ["#1e1211", "#6b2a2a", "#ff8a8a"],
-  "silver-deep-interior-refresh": ["#161616", "#5a5a5a", "#d5dae2"],
-  "gold-full-detail": ["#1e0c0c", "#8a1414", "#e00606"],
-  "vip-showroom-finish": ["#180a0a", "#6b1010", "#ff3b3b"],
+  "bronze-maintenance-wash": ["#2a1d14", "#8a5a2b", "#e0a060"],
+  "silver-deep-interior-refresh": ["#1b1f26", "#6b7482", "#d5dae2"],
+  "gold-full-detail": ["#2a2314", "#8f7326", "#e6c056"],
+  "vip-showroom-finish": ["#1e1530", "#6a3fb5", "#b58cff"],
 };
 
 function hash(s: string) {
@@ -26,7 +26,7 @@ function hash(s: string) {
 }
 
 export function ServiceArt({ slug, category, className }: { slug: string; category: string | null; className?: string }) {
-  const [a, b, c] = SLUG_PALETTES[slug] ?? PALETTES[category ?? ""] ?? ["#141010", "#3a1a1a", "#ff6b6b"];
+  const [a, b, c] = SLUG_PALETTES[slug] ?? PALETTES[category ?? ""] ?? ["#15181c", "#3d434c", "#8cc4ff"];
   const h = hash(slug);
   const angle = h % 360;
   const x = 20 + (h % 60);

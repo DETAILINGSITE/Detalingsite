@@ -4,10 +4,6 @@ import { BeforeAfter } from "@/components/marketing/before-after";
 import { FaqList } from "@/components/marketing/faq-list";
 import { FinalCta } from "@/components/marketing/final-cta";
 import { Hero } from "@/components/marketing/home/hero";
-import { AboutIntro } from "@/components/marketing/home/about-intro";
-import { Benefits } from "@/components/marketing/home/benefits";
-import { ServicesShowcase } from "@/components/marketing/home/services-showcase";
-import { StatsBand } from "@/components/marketing/home/stats-band";
 import { HowItWorks } from "@/components/marketing/home/how-it-works";
 import { PackagesPricing } from "@/components/marketing/home/packages-pricing";
 import { AddOnsList } from "@/components/marketing/home/addons-list";
@@ -37,18 +33,12 @@ export default async function HomePage() {
   const [catalog, content, schedule] = await Promise.all([getPublicCatalog(), getPublicContent(), getPublicSchedule()]);
   const featuredFaqs = content.faqs.filter((f) => f.featured).slice(0, 5);
   const showcase = content.gallery.slice(0, 2);
-  const services = catalog.services.map((s) => ({ name: s.name, slug: s.slug, tagline: s.summary, fromCents: s.fromCents }));
-  const rating = business.proof.rating;
 
   return (
     <PageTransition>
       <JsonLd data={localBusinessJsonLd({ hours: schedule.hours, cities: schedule.zones.flatMap((z) => z.cities) })} />
-      <Hero services={services.map((s) => ({ name: s.name, slug: s.slug }))} />
+      <Hero />
       <TrustBar />
-      <AboutIntro />
-      <Benefits />
-      <ServicesShowcase services={services} />
-      <StatsBand />
 
       <section aria-labelledby="packages-title" className="section-pad" data-recede>
         <div className="container-site">
@@ -86,11 +76,11 @@ export default async function HomePage() {
 
       {workPhotos.length > 0 && (
         <section aria-labelledby="work-title" className="container-site section-pad" data-recede>
-          <SectionHeading id="work-title" eyebrow="Featured works" title="Real cars." accent="Real finish." intro="A few from recent driveways around Houston. Tap any photo to take a closer look." />
+          <SectionHeading id="work-title" eyebrow="Recent work" title="Real cars." accent="Real finish." intro="A few from recent driveways around Houston. Tap any photo to take a closer look." />
           <div className="mt-14"><RecentWorkStrip items={workPhotos} /></div>
           <p className="mt-12">
             <CtaLink href="/gallery" variant="glass" size="md">
-              View more projects
+              See more of our work
             </CtaLink>
           </p>
         </section>
@@ -125,23 +115,15 @@ export default async function HomePage() {
       <WhyUs />
 
       {content.testimonials.length > 0 && (
-        <section aria-labelledby="reviews-title" className="section-pad relative border-y border-white/10 bg-[#0b0b0b]">
+        <section aria-labelledby="reviews-title" className="section-pad relative border-y border-white/[0.06] bg-[#0a0c0f]">
           <div className="container-site">
             <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
-              <SectionHeading id="reviews-title" eyebrow="Testimonials" title="Drivers notice" accent="the difference." />
-              <div className="flex items-end gap-6">
-                {rating.isReal && (
-                  <p className="shrink-0">
-                    <span className="chrome font-display text-[clamp(2.4rem,5vw,3.6rem)] leading-none tabular">{rating.value.toFixed(1)}</span>
-                    <span className="mt-1 block text-[0.68rem] font-semibold tracking-[0.16em] text-fg-subtle uppercase">{rating.count}+ reviews</span>
-                  </p>
-                )}
-                {!isPlaceholder("links.gbp") && (
-                  <a href={business.links.googleBusinessProfile} target="_blank" rel="noopener noreferrer" className={buttonVariants({ variant: "secondary" })}>
-                    Read all reviews
-                  </a>
-                )}
-              </div>
+              <SectionHeading id="reviews-title" eyebrow="Reviews" title="Drivers notice" accent="the difference." />
+              {!isPlaceholder("links.gbp") && (
+                <a href={business.links.googleBusinessProfile} target="_blank" rel="noopener noreferrer" className={buttonVariants({ variant: "secondary" })}>
+                  Read all reviews on Google
+                </a>
+              )}
             </div>
             <div className="mt-14" data-depth>
               <ReviewsCarousel
@@ -171,7 +153,7 @@ export default async function HomePage() {
           />
           <ul className="flex flex-wrap gap-2" data-reveal>
             {[...new Set(schedule.zones.flatMap((z) => z.cities))].map((c) => (
-              <li key={c} className="border border-white/15 bg-white/[0.03] px-4 py-2 text-sm text-fg-muted transition-colors duration-300 hover:border-[var(--brand)]/50 hover:text-fg">
+              <li key={c} className="rounded-full border border-white/10 bg-white/[0.03] px-4 py-2 text-sm text-fg-muted transition-colors duration-300 hover:border-gold-400/40 hover:text-fg">
                 {c}
               </li>
             ))}
@@ -192,7 +174,7 @@ export default async function HomePage() {
       {featuredFaqs.length > 0 && (
         <section aria-labelledby="faq-title" className="container-site grid gap-12 pb-24 md:pb-36 lg:grid-cols-[1fr_2fr] lg:gap-20">
           <div className="flex flex-col gap-6">
-            <SectionHeading id="faq-title" eyebrow="Help center" title="Got a" accent="question?" />
+            <SectionHeading id="faq-title" eyebrow="FAQ" title="Good" accent="questions." />
             <CtaLink href="/faq" variant="glass" size="md" className="w-fit">
               All FAQs
             </CtaLink>
