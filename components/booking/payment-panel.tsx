@@ -113,7 +113,7 @@ export function PaymentPanel({
         elementsOptions: {
           appearance: {
             theme: "night",
-            variables: { colorPrimary: "#e00606", colorBackground: "#141414", borderRadius: "0px", fontSizeBase: "16px" },
+            variables: { colorPrimary: "#2b8cff", colorBackground: "#101215", borderRadius: "12px", fontSizeBase: "16px" },
           },
         },
       }}
