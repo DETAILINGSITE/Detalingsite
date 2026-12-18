@@ -233,7 +233,6 @@ function PaintForm({ mobile }: { mobile: boolean }) {
     // Scroll progress through the first screen (read in the frame loop, no scroll listener).
     const target = Math.min(1.5, window.scrollY / Math.max(1, window.innerHeight));
     scroll.current = THREE.MathUtils.damp(scroll.current, target, 5, delta);
-    const s = scroll.current;
     // Desktop: the hero is pinned, so the detail runs over the first part of the scroll and
     // finishes a little before the hero leaves. Phones: the form sits below the first screen, so
     // it runs as the canvas travels up into view (target, then the same damping as scroll).
@@ -269,12 +268,12 @@ function PaintForm({ mobile }: { mobile: boolean }) {
     if (!g) return;
     glowFx.setAmount(0.14 + polish * 0.5);
     if (glow.current) glow.current.position.set(g.position.x, g.position.y, -2.4 + g.position.z * 0.6);
-    g.rotation.y = THREE.MathUtils.damp(g.rotation.y, t * 0.12 + pointer.current.x * 0.35 + s * 1.6, 4, delta);
-    g.rotation.x = THREE.MathUtils.damp(g.rotation.x, pointer.current.y * 0.2 + s * 0.5, 4, delta);
-    g.position.y = (mobile ? -0.2 : 0) - s * 0.6;
-    g.position.z = -s * 1.4;
+    g.rotation.y = THREE.MathUtils.damp(g.rotation.y, t * 0.12 + pointer.current.x * 0.35, 4, delta);
+    g.rotation.x = THREE.MathUtils.damp(g.rotation.x, pointer.current.y * 0.2, 4, delta);
+    g.position.y = mobile ? -0.2 : 0;
+    g.position.z = 0;
     // Sweep the studio lights across the paint as you scroll.
-    (state.scene as THREE.Scene & { environmentRotation: THREE.Euler }).environmentRotation.set(0, s * Math.PI * 0.9 + t * 0.05, 0);
+    (state.scene as THREE.Scene & { environmentRotation: THREE.Euler }).environmentRotation.set(0, t * 0.05, 0);
   });
 
   return (
