@@ -268,12 +268,12 @@ function PaintForm({ mobile }: { mobile: boolean }) {
     if (!g) return;
     glowFx.setAmount(0.14 + polish * 0.5);
     if (glow.current) glow.current.position.set(g.position.x, g.position.y, -2.4 + g.position.z * 0.6);
-    g.rotation.y = THREE.MathUtils.damp(g.rotation.y, t * 0.12 + pointer.current.x * 0.35, 4, delta);
-    g.rotation.x = THREE.MathUtils.damp(g.rotation.x, pointer.current.y * 0.2, 4, delta);
+    g.rotation.y = 0;
+    g.rotation.x = 0;
     g.position.y = mobile ? -0.2 : 0;
     g.position.z = 0;
-    // Sweep the studio lights across the paint as you scroll.
-    (state.scene as THREE.Scene & { environmentRotation: THREE.Euler }).environmentRotation.set(0, t * 0.05, 0);
+    // Background stays still: no drift from scroll, mouse or time.
+    (state.scene as THREE.Scene & { environmentRotation: THREE.Euler }).environmentRotation.set(0, 0, 0);
   });
 
   return (
