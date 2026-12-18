@@ -166,7 +166,7 @@ function useGlow() {
         vertexShader:
           "varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}",
         fragmentShader:
-          "varying vec2 vUv;uniform float uAmount;void main(){float d=length(vUv-0.5)*2.0;float g=pow(max(0.0,1.0-d),2.4);gl_FragColor=vec4(vec3(0.08,0.3,1.0)*g*uAmount,1.0);}",
+          "varying vec2 vUv;uniform float uAmount;void main(){float d=length(vUv-0.5)*2.0;float g=pow(max(0.0,1.0-d),2.4);float a=g*uAmount;gl_FragColor=vec4(vec3(0.08,0.3,1.0)*a,a);}",
       }),
     [uniforms],
   );
