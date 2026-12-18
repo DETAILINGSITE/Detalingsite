@@ -13,7 +13,7 @@ import { HeroStage } from "./hero-stage";
 export function Hero() {
   const rating = business.proof.rating;
   return (
-    <section aria-labelledby="hero-title" className="relative isolate md:h-[175vh]" data-hero>
+    <section aria-labelledby="hero-title" className="relative isolate md:-mt-[var(--header-h)] md:h-[175vh]" data-hero>
       <div className="relative overflow-hidden md:sticky md:top-0 md:h-[100svh]" data-hero-pin>
         <div className="absolute inset-x-0 bottom-0 -z-10 h-[340px] md:inset-0 md:h-auto">
           <HeroStage />
