@@ -15,14 +15,14 @@ export function Hero() {
   return (
     <section aria-labelledby="hero-title" className="relative isolate md:-mt-[var(--header-h)] md:h-[175vh]" data-hero>
       <div className="relative overflow-hidden md:sticky md:top-0 md:h-[100svh]" data-hero-pin>
-        <div className="absolute inset-x-0 bottom-0 -z-10 h-[340px] md:inset-0 md:h-auto">
+        <div className="absolute inset-x-0 top-0 -z-10 h-[340px] md:inset-0 md:h-auto">
           <HeroStage />
           <div className="pointer-events-none absolute inset-0 hidden bg-[linear-gradient(90deg,#07080a_0%,rgb(7_8_10/0.85)_32%,transparent_62%)] md:block" />
           <div className="pointer-events-none absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-[#07080a] to-transparent md:hidden" />
           <div className="pointer-events-none absolute inset-x-0 bottom-0 h-48 bg-gradient-to-b from-transparent to-[#07080a]" />
         </div>
 
-        <div className="container-site flex flex-col pt-10 pb-[360px] md:h-full md:justify-center md:pt-[var(--header-h)] md:pb-0" data-hero-content>
+        <div className="container-site flex flex-col pt-[310px] pb-12 md:h-full md:justify-center md:pt-[var(--header-h)] md:pb-0" data-hero-content>
           <p className="eyebrow animate-rise">Mobile detailing · Houston<span className="hidden sm:inline"> · 7 days a week</span></p>
           <h1
             id="hero-title"
@@ -77,7 +77,7 @@ export function Hero() {
         </div>
 
         {/* Gloss meter: filled by the 3D scene as scroll polishes the paint (paint-canvas.tsx). */}
-        <div aria-hidden="true" className="polish-meter pointer-events-none absolute bottom-[352px] left-5 flex items-center gap-3 text-[0.66rem] font-semibold tracking-[0.3em] text-fg-subtle uppercase md:right-8 md:bottom-20 md:left-auto">
+        <div aria-hidden="true" className="polish-meter pointer-events-none absolute top-[290px] left-5 flex items-center gap-3 text-[0.66rem] font-semibold tracking-[0.3em] text-fg-subtle uppercase md:top-auto md:right-8 md:bottom-20 md:left-auto">
           Gloss
           <span className="relative h-px w-16 overflow-hidden bg-white/15">
             <span data-polish-fill className="absolute inset-0 origin-left scale-x-0 bg-gold-300" />
